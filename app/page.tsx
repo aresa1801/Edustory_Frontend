@@ -17,6 +17,8 @@ import {
 } from 'lucide-react'
 import Header from '@/components/header'
 import Footer from '@/components/footer'
+import MobileHome from '@/components/app/mobile-home'
+import BottomNav from '@/components/app/bottom-nav'
 import AnswerHub from '@/components/answer-hub'
 import { FAQ as HOME_FAQ, STEPS as HOME_STEPS, HOME_UPDATED } from '@/lib/home-faq'
 import { SITE, ld } from '@/lib/seo-jsonld'
@@ -190,9 +192,14 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(homepageSchemas.howTo)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(homepageSchemas.breadcrumb)} />
 
-      <Header />
+      {/* App-style home untuk Android/mobile — header desktop disembunyikan di layar kecil */}
+      <MobileHome />
 
-      <main>
+      <div className="hidden md:block">
+        <Header />
+      </div>
+
+      <main className="hidden md:block">
         {/* Hero */}
         <section className="relative overflow-hidden border-b border-border/60">
           <div
@@ -478,10 +485,14 @@ export default function Home() {
         </section>
       </main>
 
-      <Footer />
+      <div className="hidden md:block">
+        <Footer />
+      </div>
 
-      {/* Mobile sticky CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 backdrop-blur md:hidden">
+      <BottomNav />
+
+      {/* Mobile sticky CTA (hanya desktop-mobile lama, dimatikan karena sudah ada bottom nav) */}
+      <div className="hidden">
         <div className="flex gap-2">
           <Link
             href="/auth/login"

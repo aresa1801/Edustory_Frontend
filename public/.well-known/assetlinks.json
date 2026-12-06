@@ -5,7 +5,9 @@
       "namespace": "android_app",
       "package_name": "edu.story.app",
       "sha256_cert_fingerprints": [
-        "D0:40:A2:D4:D9:7F:10:BB:E4:01:B0:E4:C8:79:13:BD:B5:B8:16:3F:12:C4:7D:AD:EC:6F:41:83:2D:12:5B:71"
+        "27:EE:28:90:B5:08:D4:D3:E5:42:7E:FA:7B:B4:DA:AC:E1:64:A8:F6:52:85:EC:FB:B9:74:C1:8A:11:71:43:55",
+        "99:09:B0:1B:DD:D9:06:05:B7:45:3C:84:9D:5D:D4:6C:99:09:FA:E7:AC:29:C8:7D:1C:F2:49:25:FB:5A:BB:FC",
+        "75:C4:CD:28:D6:13:16:E2:82:27:76:DF:C1:6D:B3:29:CF:D7:81:4B:92:93:A1:89:BA:BA:E6:18:81:86:27:DF"
       ]
     }
   }

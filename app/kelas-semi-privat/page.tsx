@@ -48,7 +48,7 @@ export default function KelasSemiPrivatPage() {
         },
         {
           q: 'Apakah bisa daring?',
-          a: 'Bisa, dengan papan tulis digital yang sama seperti layanan les online.',
+          a: 'Bisa, dengan format video call yang sama seperti layanan les online.',
         },
       ]}
     />

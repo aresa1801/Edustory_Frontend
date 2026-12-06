@@ -22,7 +22,7 @@ export const FAQ: QA[] = [
   },
   {
     q: 'Apakah les bisa dilakukan secara online?',
-    a: 'Bisa. Sesi online tersedia untuk siswa di seluruh Indonesia dengan tutor terkurasi, papan tulis digital, dan ringkasan sesi. Kualitas pendampingan dibuat setara dengan les tatap muka: tutor tetap menyusun rencana belajar per pekan dan mengirim laporan progres, sehingga orang tua dapat memantau perkembangan tanpa harus berada di ruangan yang sama.',
+    a: 'Bisa. Sesi online tersedia untuk siswa di seluruh Indonesia dengan tutor terkurasi lewat video call. Tutor tetap menyusun rencana belajar per pekan, mengirim catatan sesi, dan laporan progres, sehingga orang tua dapat memantau perkembangan tanpa harus berada di ruangan yang sama.',
   },
   {
     q: 'Berapa lama prosesnya sampai sesi pertama dimulai?',

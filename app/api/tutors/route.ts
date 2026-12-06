@@ -20,26 +20,46 @@ export async function GET(request: NextRequest) {
       .select(`
         id,
         user_id,
-        specializations,
         qualifications,
         experience_years,
         hourly_rate,
         rating,
         total_reviews,
         verified,
-        user_profiles:user_id(name, avatar_url, bio, phone)
+        full_name,
+        bio,
+        phone,
+        avatar_url,
+        specializations_sd,
+        specializations_smp,
+        specializations_sma,
+        user_profiles:user_id(name, avatar_url)
       `)
       .eq('approval_status', 'approved')
 
-    if (subject) {
-      query = query.contains('specializations', [subject])
-    }
+    // subject filter applied below (columns are per-level arrays)
 
     const { data, error } = await query
 
     if (error) throw error
 
-    return NextResponse.json(data)
+    let rows = (data || []).map((t: any) => ({
+      ...t,
+      specializations: [
+        ...(t.specializations_sd || []),
+        ...(t.specializations_smp || []),
+        ...(t.specializations_sma || []),
+      ],
+      user_profiles: {
+        name: t.full_name || t.user_profiles?.name || 'Tutor',
+        avatar_url: t.avatar_url || t.user_profiles?.avatar_url || null,
+        bio: t.bio || null,
+        phone: t.phone || null,
+      },
+    }))
+    if (subject) rows = rows.filter((t: any) => t.specializations.includes(subject))
+
+    return NextResponse.json(rows)
   } catch (error) {
     console.error('Error fetching tutors:', error)
     return NextResponse.json(

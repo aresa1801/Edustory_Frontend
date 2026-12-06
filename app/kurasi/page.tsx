@@ -27,7 +27,7 @@ const stages = [
     step: '03',
     title: 'Microteaching',
     body: 'Kandidat mengajar 15 menit dengan topik acak di depan assessor yang berperan sebagai siswa. Yang dinilai bukan hanya penguasaan materi, tapi kemampuan menyederhanakan konsep sulit.',
-    detail: ['Sesi 15 menit', 'Topik acak', 'Rekaman untuk review'],
+    detail: ['Sesi 15 menit', 'Topik acak', 'Penilaian assessor'],
   },
   {
     step: '04',

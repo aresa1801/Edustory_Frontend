@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/les-online' },
   title: 'Les Online — EduStory',
   description:
-    'Les privat daring EduStory dengan papan tulis digital, rekaman sesi, dan tutor terkurasi. Kualitas pendampingan sama seperti les tatap muka.',
+    'Les privat daring EduStory lewat video call dengan tutor terkurasi, catatan sesi, dan laporan progres tiap pekan.',
 }
 
 export default function LesOnlinePage() {
@@ -13,17 +13,17 @@ export default function LesOnlinePage() {
     <ServicePage
       eyebrow="Layanan"
       title="Les online dengan kualitas tatap muka."
-      intro="Sesi daring sering dianggap kelas dua. Kami menyusunnya agar setara: papan tulis digital yang bisa ditulis bersama, rekaman sesi untuk diulang, dan tutor yang sama setiap pekan."
+      intro="Sesi daring berjalan lewat video call bersama tutor yang sama setiap pekan. Setelah sesi, tutor mengirim catatan belajar dan orang tua bisa memantau progres dari dashboard."
       highlights={[
         { value: '90 menit', label: 'durasi sesi standar' },
-        { value: 'rekaman', label: 'setiap sesi tersimpan' },
+        { value: '1 tutor', label: 'tetap tiap pekan' },
         { value: '1:1', label: 'satu siswa, satu tutor' },
       ]}
       sections={[
         {
           heading: 'Bagaimana sesi daring berjalan',
-          body: 'Tutor membuka papan tulis digital, menjelaskan konsep, lalu mengerjakan soal bersama siswa. Siswa dapat menulis langsung di papan yang sama, sehingga tutor melihat di titik mana pemahaman mulai goyah.',
-          points: ['Papan tulis kolaboratif', 'Berbagi layar materi', 'Rekaman untuk diulang', 'Catatan sesi dikirim setelah kelas'],
+          body: 'Sesi berlangsung lewat video call. Tutor menjelaskan konsep, membahas materi yang dibagikan sebelum sesi, lalu mengerjakan soal bersama siswa secara langsung sehingga tutor melihat di titik mana pemahaman mulai goyah.',
+          points: ['Video call dua arah', 'Berbagi layar materi', 'Latihan soal bersama', 'Catatan sesi dikirim setelah kelas'],
         },
         {
           heading: 'Yang menjaga kualitasnya tetap tinggi',
@@ -39,8 +39,8 @@ export default function LesOnlinePage() {
       audience={['Keluarga di luar Yogyakarta', 'Siswa dengan jadwal padat', 'Keluarga yang memindahkan anak antar kota']}
       faq={[
         {
-          q: 'Apakah rekaman sesi bisa diakses orang tua?',
-          a: 'Bisa. Rekaman dan catatan sesi tersedia di dashboard dan dapat diputar ulang kapan saja.',
+          q: 'Apakah orang tua bisa memantau sesi daring?',
+          a: 'Bisa. Catatan sesi, jadwal, dan laporan progres tersedia di dashboard siswa dan dapat dilihat kapan saja.',
         },
         {
           q: 'Bagaimana bila internet siswa bermasalah?',

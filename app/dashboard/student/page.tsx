@@ -241,7 +241,7 @@ export default function StudentDashboard() {
           const { data: md, error: mdError } = await supabase
             .from('matches')
             .select(`
-              id, status, subject, start_date, lesson_frequency,
+              id, status, matched_subjects, start_date, lesson_frequency,
               tutors:tutor_id(hourly_rate, user_profiles:user_id(name))
             `)
             .eq('student_id', studentData.id)
@@ -251,7 +251,7 @@ export default function StudentDashboard() {
 
           const { data: offers, error: offersError } = await supabase
             .from('matches')
-            .select('id, status, subject, tutors:tutor_id(user_profiles:user_id(name))')
+            .select('id, status, matched_subjects, tutors:tutor_id(user_profiles:user_id(name))')
             .eq('student_id', studentData.id)
             .eq('initiated_by', 'tutor')
             .eq('status', 'pending')
@@ -622,7 +622,7 @@ export default function StudentDashboard() {
               return (
                 <div key={match.id} className="flex items-center justify-between p-3 rounded-lg border border-border/40 hover:bg-muted/30 transition-colors">
                   <div className="min-w-0">
-                    <p className="font-medium text-sm truncate">{match.subject}</p>
+                    <p className="font-medium text-sm truncate">{(match.matched_subjects || []).join(', ') || '-'}</p>
                     <p className="text-xs text-muted-foreground">Pengajar: {match.tutors?.user_profiles?.name || '—'}</p>
                     {match.start_date && (
                       <p className="text-xs text-muted-foreground">

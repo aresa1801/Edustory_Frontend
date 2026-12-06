@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
     const { data: matches, error } = await supabase
       .from('matches')
       .select(`
-        id, subject, student_rating, student_review, updated_at,
+        id, matched_subjects, student_rating, student_review, updated_at,
         tutors:tutor_id(user_profiles:user_id(name))
       `)
       .eq('student_id', student.id)
@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
     const ratings = (matches || []).map((m: any) => ({
       matchId: m.id,
       tutorName: m.tutors?.user_profiles?.name || 'Tutor',
-      subject: m.subject || '-',
+      subject: (m.matched_subjects || []).join(', ') || '-',
       rating: m.student_rating,
       review: m.student_review,
       ratedAt: m.updated_at,

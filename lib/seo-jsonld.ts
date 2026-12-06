@@ -15,7 +15,7 @@ export const SERVICES = [
   },
   {
     name: 'Les Online',
-    desc: 'Sesi privat daring dengan tutor terkurasi, papan tulis digital, dan rekaman ringkasan sesi. Tersedia untuk seluruh Indonesia.',
+    desc: 'Sesi privat daring lewat video call dengan tutor terkurasi, catatan sesi, dan laporan progres. Tersedia untuk seluruh Indonesia.',
     url: '/les-online',
   },
   {

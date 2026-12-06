@@ -73,6 +73,7 @@ export const viewport: Viewport = {
   // kecil tidak punya jalan keluar sama sekali.
   maximumScale: 5,
   userScalable: true,
+  viewportFit: 'cover',
   themeColor: '#0B201C',
 }
 

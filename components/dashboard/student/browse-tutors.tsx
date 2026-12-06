@@ -70,21 +70,42 @@ export default function StudentBrowseTutors() {
         .select(`
           id,
           user_id,
-          specializations,
           qualifications,
           experience_years,
           hourly_rate,
           rating,
           total_reviews,
           verified,
-          user_profiles:user_id(name, avatar_url, bio, phone, gender)
+          full_name,
+          bio,
+          phone,
+          avatar_url,
+          specializations_sd,
+          specializations_smp,
+          specializations_sma,
+          user_profiles:user_id(name, avatar_url)
         `)
         .eq('approval_status', 'approved')
         .order('rating', { ascending: false })
 
       if (fetchError) throw fetchError
 
-      let filtered: any[] = data || []
+      const normalized = (data || []).map((t: any) => ({
+        ...t,
+        specializations: [
+          ...(t.specializations_sd || []),
+          ...(t.specializations_smp || []),
+          ...(t.specializations_sma || []),
+        ],
+        user_profiles: {
+          name: t.full_name || t.user_profiles?.name || 'Tutor',
+          avatar_url: t.avatar_url || t.user_profiles?.avatar_url || null,
+          bio: t.bio || null,
+          phone: t.phone || null,
+        },
+      }))
+
+      let filtered: any[] = normalized
 
       if (searchSubject.trim()) {
         filtered = filtered.filter(tutor =>

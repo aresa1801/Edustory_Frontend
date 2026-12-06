@@ -52,11 +52,10 @@ jenjang, mata pelajaran, gaya belajar siswa, dan jadwal keluarga. Kecocokan menj
 pertimbangan utama, bukan sekadar ketersediaan slot kosong pada jadwal tutor.
 
 ### Apakah les bisa dilakukan secara online?
-Bisa. Sesi online tersedia untuk siswa di seluruh Indonesia dengan tutor terkurasi,
-papan tulis digital, dan ringkasan sesi. Kualitas pendampingan dibuat setara dengan
-les tatap muka: tutor tetap menyusun rencana belajar per pekan dan mengirim laporan
-progres, sehingga orang tua dapat memantau perkembangan tanpa harus berada di
-ruangan yang sama.
+Bisa. Sesi online tersedia untuk siswa di seluruh Indonesia lewat video call dengan
+tutor terkurasi. Tutor tetap menyusun rencana belajar per pekan, mengirim catatan
+sesi, dan laporan progres, sehingga orang tua dapat memantau perkembangan tanpa
+harus berada di ruangan yang sama.
 
 ### Berapa lama prosesnya sampai sesi pertama dimulai?
 Rata-rata dua hari setelah konsultasi, bergantung pada ketersediaan jadwal tutor dan
@@ -82,8 +81,8 @@ lebih hemat.
 
 - Les Privat ke Rumah — tutor datang ke rumah untuk SD, SMP, SMA di Yogyakarta dan
   sekitarnya, dengan jadwal tetap dan laporan progres.
-- Les Online — sesi privat daring dengan tutor terkurasi, papan tulis digital, dan
-  ringkasan sesi; tersedia untuk seluruh Indonesia.
+- Les Online — sesi privat daring lewat video call dengan tutor terkurasi, catatan
+  sesi, dan laporan progres; tersedia untuk seluruh Indonesia.
 - Kelas Semi-Privat — kelompok kecil 3–5 siswa dengan tutor yang sama tiap sesi.
 - Homeschooling — perencanaan kurikulum, tutor pendamping, dan evaluasi berkala.
 - Corporate Training — pelatihan bahasa, literasi digital, dan keterampilan kerja.

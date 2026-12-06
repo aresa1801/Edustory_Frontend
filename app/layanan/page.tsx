@@ -22,8 +22,8 @@ const services = [
     href: '/les-online',
     title: 'Les Online',
     tagline: 'Kualitas yang sama, tanpa batas lokasi',
-    body: 'Sesi daring interaktif dengan papan tulis digital dan rekaman sesi, cocok untuk keluarga di luar Yogyakarta.',
-    points: ['Papan tulis digital', 'Rekaman sesi', 'Tanpa biaya perjalanan'],
+    body: 'Sesi daring interaktif lewat video call dengan catatan sesi dan laporan progres, cocok untuk keluarga di luar Yogyakarta.',
+    points: ['Video call dua arah', 'Catatan sesi', 'Tanpa biaya perjalanan'],
   },
   {
     href: '/homeschooling',

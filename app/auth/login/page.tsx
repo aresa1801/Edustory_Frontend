@@ -18,6 +18,9 @@ function LoginForm() {
   })()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(searchParams.get('error'))
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [emailLoading, setEmailLoading] = useState(false)
 
   useEffect(() => {
     const supabase = createClient()
@@ -48,6 +51,24 @@ function LoginForm() {
     }
   }
 
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setEmailLoading(true)
+    setError(null)
+    try {
+      const supabase = createClient()
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      })
+      if (signInError) throw signInError
+      router.replace(nextPath || '/dashboard')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal masuk. Periksa email dan kata sandi.')
+      setEmailLoading(false)
+    }
+  }
+
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-sm">
@@ -75,6 +96,53 @@ function LoginForm() {
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon className="h-4 w-4" />}
             {loading ? 'Mengalihkan...' : 'Lanjutkan dengan Google'}
           </button>
+
+          <div className="mt-5 flex items-center gap-3">
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-[11px] uppercase tracking-wide text-muted-foreground">atau</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+
+          <form onSubmit={handleEmailLogin} className="mt-5 space-y-3">
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="text-xs font-medium text-muted-foreground">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nama@email.com"
+                className="h-12 w-full rounded-xl border border-border bg-background px-3.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="text-xs font-medium text-muted-foreground">
+                Kata sandi
+              </label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="h-12 w-full rounded-xl border border-border bg-background px-3.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={emailLoading || loading}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+            >
+              {emailLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {emailLoading ? 'Memeriksa...' : 'Masuk dengan email'}
+            </button>
+          </form>
 
           <p className="mt-5 text-center text-[11px] leading-relaxed text-muted-foreground">
             Dengan masuk, kamu menyetujui{' '}

@@ -27,11 +27,11 @@ export default function StudentProgressPage() {
     // ⏱️ TIMEOUT 3 DETIK - PASTIKAN LOADING BERHENTI
     timeoutId.current = setTimeout(() => {
       if (isMounted.current && loading) {
-        console.warn('[Progress] ⏱️ Timeout 3 detik, force loading=false')
+        console.warn('[Progress] ⏱️ Timeout 12 detik, force loading=false')
         setLoading(false)
         setError('Waktu pengambilan data habis, tampilkan data kosong.')
       }
-    }, 3000)
+    }, 12000)
 
     const fetchData = async () => {
       try {
@@ -77,7 +77,7 @@ export default function StudentProgressPage() {
           .select(`
             id,
             status,
-            subject,
+            matched_subjects,
             start_date,
             lesson_frequency,
             tutors:tutor_id(
@@ -282,7 +282,7 @@ export default function StudentProgressPage() {
                     className="flex items-center justify-between p-4 rounded-lg border border-border/30 hover:bg-muted/30 transition-colors"
                   >
                     <div>
-                      <p className="font-medium text-foreground">{match.subject}</p>
+                      <p className="font-medium text-foreground">{(match.matched_subjects || []).join(', ') || '-'}</p>
                       <p className="text-sm text-muted-foreground">
                         Pengajar: {match.tutors?.user_profiles?.name || '-'}
                       </p>

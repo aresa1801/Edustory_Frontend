@@ -60,7 +60,7 @@ export default function StudentMyMatches() {
         .select(`
           id,
           status,
-          subject,
+          matched_subjects,
           start_date,
           lesson_frequency,
           student_selected_at,
@@ -163,7 +163,7 @@ export default function StudentMyMatches() {
               <div className="flex items-start justify-between">
                 <div>
                   <CardTitle className="text-lg">{tutor?.user_profiles?.name || 'Tutor'}</CardTitle>
-                  <p className="text-sm text-muted-foreground mt-1">Mata Pelajaran: {match.subject || '-'}</p>
+                  <p className="text-sm text-muted-foreground mt-1">Mata Pelajaran: {(match.matched_subjects || []).join(', ') || '-'}</p>
                 </div>
                 <Badge variant="outline" className={`${statusConfig.color} border`}>
                   {statusConfig.label}
