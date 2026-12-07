@@ -303,7 +303,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             setSession(currentSession)
             setUser(currentSession.user)
-            
+
+            // ⚠️ PENTING: JANGAN query Supabase di dalam callback onAuthStateChange.
+            // Supabase menahan auth lock selama callback berjalan; postgrest-js butuh
+            // getSession() (lock yang sama) → deadlock 10 detik → dashboard stuck
+            // "Memuat dashboard...". Defer ke macrotask agar callback selesai dulu.
+            const signedInUser = currentSession.user
+            setTimeout(() => {
+              void (async () => {
             if (profileTimeoutRef.current) {
               clearTimeout(profileTimeoutRef.current)
               profileTimeoutRef.current = null
@@ -315,15 +322,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 setLoading(false)
                 setIsFirstTimeUser(true)
                 setUserRole(null)
-                setUserName(currentSession.user?.email || null)
+                setUserName(signedInUser.email || null)
               }
               profileTimeoutRef.current = null
             }, 10000)
 
             try {
-              let prof = await fetchUserProfile(currentSession.user)
+              let prof = await fetchUserProfile(signedInUser)
               // Cold Supabase/RLS kadang >2.5s: coba sekali lagi sebelum menyerah.
-              if (!prof.role) prof = await fetchUserProfile(currentSession.user)
+              if (!prof.role) prof = await fetchUserProfile(signedInUser)
               const { role, name, avatarUrl: av } = prof
               setAvatarUrl(av)
               if (profileTimeoutRef.current) {
@@ -331,15 +338,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 profileTimeoutRef.current = null
               }
               
-              if (!role && currentSession.user.email !== ADMIN_EMAIL) {
+              if (!role && signedInUser.email !== ADMIN_EMAIL) {
                 setIsFirstTimeUser(true)
                 setUserRole(null)
-                setUserName(name || currentSession.user.email || null)
+                setUserName(name || signedInUser.email || null)
                 setAvatarUrl(av)
               } else {
                 setIsFirstTimeUser(false)
                 setUserRole(role)
-                setUserName(name || currentSession.user.email || null)
+                setUserName(name || signedInUser.email || null)
               }
             } catch (profileError) {
               if (profileTimeoutRef.current) {
@@ -349,10 +356,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               console.error('[Auth] Profile fetch error:', profileError)
               setIsFirstTimeUser(true)
               setUserRole(null)
-              setUserName(currentSession.user.user_metadata?.full_name || currentSession.user.email || null)
+              setUserName(signedInUser.user_metadata?.full_name || signedInUser.email || null)
             } finally {
               if (isMounted.current) setLoading(false)
             }
+              })()
+            }, 0)
           }
         } finally {
           isProcessingAuthChange.current = false
