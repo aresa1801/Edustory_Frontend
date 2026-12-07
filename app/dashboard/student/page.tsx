@@ -238,24 +238,38 @@ export default function StudentDashboard() {
 
         if (studentData?.id) {
           const supabase = createClient()
-          const { data: md, error: mdError } = await supabase
-            .from('matches')
-            .select(`
-              id, status, matched_subjects, start_date, lesson_frequency,
-              tutors:tutor_id(hourly_rate, user_profiles:user_id(name))
-            `)
-            .eq('student_id', studentData.id)
-            .order('start_date', { ascending: false })
-            .limit(5)
-          if (!mdError) setMatches(md || [])
-
-          const { data: offers, error: offersError } = await supabase
-            .from('matches')
-            .select('id, status, matched_subjects, tutors:tutor_id(user_profiles:user_id(name))')
-            .eq('student_id', studentData.id)
-            .eq('initiated_by', 'tutor')
-            .eq('status', 'pending')
-          if (!offersError) setTutorOffers(offers || [])
+          // Ambil lewat API server (service role) supaya tidak bergantung pada
+          // timing sesi di klien — sebelumnya query klien kadang 401 saat hidrasi.
+          try {
+            const res = await fetch(
+              `/api/students/matches?student_id=${studentData.id}`,
+              { cache: 'no-store' }
+            )
+            if (res.ok) {
+              const json = await res.json()
+              setMatches(json.matches || [])
+              setTutorOffers(json.offers || [])
+            } else {
+              const { data: md } = await supabase
+                .from('matches')
+                .select(`
+                  id, status, matched_subjects, start_date, lesson_frequency,
+                  tutors:tutor_id(hourly_rate, user_profiles:user_id(name))
+                `)
+                .eq('student_id', studentData.id)
+                .order('created_at', { ascending: false })
+                .limit(5)
+              setMatches(md || [])
+            }
+          } catch {
+            const { data: md } = await supabase
+              .from('matches')
+              .select('id, status, matched_subjects, start_date, lesson_frequency')
+              .eq('student_id', studentData.id)
+              .order('created_at', { ascending: false })
+              .limit(5)
+            setMatches(md || [])
+          }
         }
 
       } catch (err) {
