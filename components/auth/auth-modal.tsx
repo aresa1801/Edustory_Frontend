@@ -32,6 +32,23 @@ export function AuthModal({ onSuccess, initialMode = 'signin' }: AuthModalProps)
     confirmPassword: '',
   })
 
+  // Akun demo untuk peninjau Google Play (data contoh, hanya baca).
+  const demoEmail = process.env.NEXT_PUBLIC_DEMO_EMAIL || 'demo.siswa@edustory.id'
+  const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD || 'EdustoryDemo2026!'
+
+  const handleDemoLogin = async () => {
+    setError(null)
+    setLoading(true)
+    try {
+      await signIn(demoEmail, demoPassword)
+      onSuccess?.()
+      router.push('/dashboard/student')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Akun demo sedang tidak tersedia.')
+      setLoading(false)
+    }
+  }
+
   const ROLE_TO_DASHBOARD: Record<UserRole, string> = {
     student: '/dashboard/student/onboarding',
     tutor: '/dashboard/tutor',
@@ -174,6 +191,25 @@ export function AuthModal({ onSuccess, initialMode = 'signin' }: AuthModalProps)
                 'Masuk'
               )}
             </Button>
+
+            <div className="rounded-xl border border-dashed border-border bg-muted/40 p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Akses peninjau Google Play
+              </p>
+              <div className="mt-1.5 space-y-0.5 font-mono text-[11px] text-foreground">
+                <p>Email: {demoEmail}</p>
+                <p>Kata sandi: {demoPassword}</p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-2 w-full text-xs"
+                onClick={handleDemoLogin}
+                disabled={loading}
+              >
+                Masuk dengan akun demo
+              </Button>
+            </div>
           </form>
         </TabsContent>
 

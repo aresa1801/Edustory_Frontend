@@ -207,7 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setIsFirstTimeUser(true)
           setLoading(false)
         }
-      }, 3000)
+      }, 10000)
       
       try {
         const { role, name, avatarUrl: av } = await fetchUserProfile(serverUser)
@@ -318,10 +318,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 setUserName(currentSession.user?.email || null)
               }
               profileTimeoutRef.current = null
-            }, 2500)
+            }, 10000)
 
             try {
-              const { role, name, avatarUrl: av } = await fetchUserProfile(currentSession.user)
+              let prof = await fetchUserProfile(currentSession.user)
+              // Cold Supabase/RLS kadang >2.5s: coba sekali lagi sebelum menyerah.
+              if (!prof.role) prof = await fetchUserProfile(currentSession.user)
+              const { role, name, avatarUrl: av } = prof
               setAvatarUrl(av)
               if (profileTimeoutRef.current) {
                 clearTimeout(profileTimeoutRef.current)
