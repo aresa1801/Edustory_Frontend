@@ -8,10 +8,14 @@ export const fetchCache = 'force-no-store'
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const studentId = searchParams.get('student_id')
+    let studentId = searchParams.get('student_id')
+    const userId = searchParams.get('user_id')
 
-    if (!studentId) {
-      return NextResponse.json({ error: 'student_id is required' }, { status: 400 })
+    if (!studentId && !userId) {
+      return NextResponse.json(
+        { error: 'student_id or user_id is required' },
+        { status: 400 }
+      )
     }
 
     const supabase = createClient(
@@ -23,6 +27,22 @@ export async function GET(request: NextRequest) {
         },
       }
     )
+
+    if (!studentId && userId) {
+      const { data: studentRow, error: studentErr } = await supabase
+        .from('students')
+        .select('id')
+        .eq('user_id', userId)
+        .maybeSingle()
+
+      if (studentErr) {
+        return NextResponse.json({ error: studentErr.message }, { status: 500 })
+      }
+      if (!studentRow) {
+        return NextResponse.json({ matches: [], offers: [] })
+      }
+      studentId = studentRow.id
+    }
 
     const { data: matches, error } = await supabase
       .from('matches')

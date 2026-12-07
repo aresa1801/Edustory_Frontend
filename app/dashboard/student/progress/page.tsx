@@ -36,7 +36,8 @@ export default function StudentProgressPage() {
     const fetchData = async () => {
       try {
         const supabase = createClient()
-        const { data: { user } } = await supabase.auth.getUser()
+        const { data: { session } } = await supabase.auth.getSession()
+        const user = session?.user ?? null
 
         if (!user) {
           setProfile(null)

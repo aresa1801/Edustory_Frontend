@@ -32,32 +32,19 @@ export default function StudentMyMatches() {
 
     try {
       const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
+      // getSession() membaca sesi lokal (tanpa round-trip ke server) —
+      // getUser() bisa menggantung dan memicu timeout palsu.
+      const { data: { session } } = await supabase.auth.getSession()
+      const user = session?.user ?? null
 
       if (!user) {
         setMatches([])
         return
       }
 
-      const { data: student, error: studentError } = await supabase
-        .from('students')
-        .select('id')
-        .eq('user_id', user.id)
-        .maybeSingle()
-
-      if (studentError) {
-        console.error('[MyMatches] ❌ Student error:', studentError)
-        throw studentError
-      }
-
-      if (!student) {
-        setMatches([])
-        return
-      }
-
       // Ambil via API server (service role) — query klien bisa menggantung
       // sehingga muncul "waktu pengambilan data habis".
-      const res = await fetch(`/api/students/matches?student_id=${student.id}`, {
+      const res = await fetch(`/api/students/matches?user_id=${user.id}`, {
         cache: 'no-store',
       })
       if (!res.ok) throw new Error('Gagal memuat data pengajar')
@@ -88,7 +75,7 @@ export default function StudentMyMatches() {
         setLoading(false)
         setError('Waktu pengambilan data habis, tampilkan data kosong.')
       }
-    }, 3000)
+    }, 15000)
 
     fetchMatches()
 
