@@ -1,4 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
+import { createServerClient } from '@supabase/ssr'
+import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
@@ -26,13 +28,32 @@ export async function GET(request: NextRequest) {
       }
     )
 
-    // Butuh sesi valid (token dari klien) — daftar pengajar hanya untuk user login
+    // Butuh sesi valid: Bearer token atau cookie sesi @supabase/ssr
+    let authenticated = false
     if (bearer) {
       const { data, error } = await supabase.auth.getUser(bearer)
-      if (error || !data.user) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: NO_STORE })
+      authenticated = !error && !!data.user
+    }
+    if (!authenticated) {
+      try {
+        const store = await cookies()
+        const ssr = createServerClient(
+          process.env.NEXT_PUBLIC_SUPABASE_URL!,
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+          {
+            cookies: {
+              getAll: () => store.getAll(),
+              setAll: () => {},
+            },
+          }
+        )
+        const { data, error } = await ssr.auth.getUser()
+        authenticated = !error && !!data.user
+      } catch {
+        authenticated = false
       }
-    } else {
+    }
+    if (!authenticated) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: NO_STORE })
     }
 

@@ -1,4 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
+import { createServerClient } from '@supabase/ssr'
+import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
@@ -32,6 +34,25 @@ async function resolveUser(request: NextRequest) {
   if (bearer) {
     const { data, error } = await admin.auth.getUser(bearer)
     if (!error && data.user) return { user: data.user, admin }
+  }
+
+  // Fallback: sesi cookie (dipakai @supabase/ssr di browser)
+  try {
+    const store = await cookies()
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          getAll: () => store.getAll(),
+          setAll: () => {},
+        },
+      }
+    )
+    const { data, error } = await supabase.auth.getUser()
+    if (!error && data.user) return { user: data.user, admin }
+  } catch {
+    // ignore, fall through
   }
 
   return { user: null, admin }
