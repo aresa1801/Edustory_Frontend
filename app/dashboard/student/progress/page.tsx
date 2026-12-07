@@ -74,9 +74,7 @@ export default function StudentProgressPage() {
         setProfile(profileData)
 
         // Ambil matches lewat API server (service role) agar tidak menggantung
-        const matchRes = await apiFetch(
-          `/api/students/matches?student_id=${profileData.id}`
-        )
+        const matchRes = await apiFetch('/api/students/matches')
         if (!matchRes.ok) throw new Error('Gagal memuat data progres')
         const matchJson = await matchRes.json()
         const matchData = matchJson.matches || []

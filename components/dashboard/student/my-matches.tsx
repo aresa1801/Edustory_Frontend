@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
-import { createClient } from '@/lib/auth'
+
 import { apiFetch } from '@/lib/api-fetch'
 
 const STATUS_CONFIG = {
@@ -32,20 +32,9 @@ export default function StudentMyMatches() {
     setError(null)
 
     try {
-      const supabase = createClient()
-      // getSession() membaca sesi lokal (tanpa round-trip ke server) —
-      // getUser() bisa menggantung dan memicu timeout palsu.
-      const { data: { session } } = await supabase.auth.getSession()
-      const user = session?.user ?? null
-
-      if (!user) {
-        setMatches([])
-        return
-      }
-
-      // Ambil via API server (service role) — query klien bisa menggantung
-      // sehingga muncul "waktu pengambilan data habis".
-      const res = await apiFetch(`/api/students/matches?user_id=${user.id}`)
+      // API menentukan student dari sesi yang login (cookie/Bearer),
+      // jadi tidak perlu memanggil Supabase client di sisi klien.
+      const res = await apiFetch('/api/students/matches')
       if (!res.ok) throw new Error('Gagal memuat data pengajar')
       const json = await res.json()
       const data = json.matches || []

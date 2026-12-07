@@ -85,7 +85,6 @@ export async function middleware(request: NextRequest) {
       '/api/midtrans/webhook',
       '/api/payouts/webhook',
       '/api/cron/',
-      '/api/debug-auth',
     ]
     const isPublicApi = PUBLIC_API.some((prefix) => pathname.startsWith(prefix))
     if (isPublicApi) return response

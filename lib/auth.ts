@@ -1,18 +1,24 @@
 import { createBrowserClient } from '@supabase/ssr'
 
-export function createClient() {
-  // 🔍 Log untuk debugging (opsional, bisa dihapus setelah berhasil)
+let browserClient: ReturnType<typeof createBrowserClient> | null = null
 
+export function createClient() {
   // 🚨 Validasi environment variable
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     console.error('[Auth] ❌ Supabase environment variables are missing!')
     throw new Error('Supabase environment variables are not configured')
   }
 
-  return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  )
+  // SINGLETON: banyak instance createBrowserClient memakai auth lock yang sama
+  // dan bisa saling mengunci (getSession/getUser menggantung → UI stuck).
+  if (!browserClient) {
+    browserClient = createBrowserClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    )
+  }
+
+  return browserClient
 }
 
 export async function registerUser(
