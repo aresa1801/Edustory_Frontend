@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
     const { data: matches, error } = await supabase
       .from('matches')
       .select(
-        'id, status, matched_subjects, start_date, lesson_frequency, initiated_by, created_at, tutor_id, tutors:tutor_id(hourly_rate, user_profiles:user_id(name, avatar_url))'
+        'id, status, matched_subjects, start_date, lesson_frequency, initiated_by, created_at, student_selected_at, tutor_confirmed_at, tutor_id, student_id, tutors:tutor_id(hourly_rate, experience_years, bio, user_profiles:user_id(name, avatar_url, bio))'
       )
       .eq('student_id', studentId)
       .order('created_at', { ascending: false })

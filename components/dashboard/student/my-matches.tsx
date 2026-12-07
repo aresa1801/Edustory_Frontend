@@ -55,29 +55,14 @@ export default function StudentMyMatches() {
         return
       }
 
-      const { data, error: matchError } = await supabase
-        .from('matches')
-        .select(`
-          id,
-          status,
-          matched_subjects,
-          start_date,
-          lesson_frequency,
-          student_selected_at,
-          tutor_confirmed_at,
-          tutors:tutor_id(
-            hourly_rate,
-            experience_years,
-            user_profiles:user_id(name, bio)
-          )
-        `)
-        .eq('student_id', student.id)
-        .order('start_date', { ascending: false })
-
-      if (matchError) {
-        console.error('[MyMatches] ❌ Match error:', matchError)
-        throw matchError
-      }
+      // Ambil via API server (service role) — query klien bisa menggantung
+      // sehingga muncul "waktu pengambilan data habis".
+      const res = await fetch(`/api/students/matches?student_id=${student.id}`, {
+        cache: 'no-store',
+      })
+      if (!res.ok) throw new Error('Gagal memuat data pengajar')
+      const json = await res.json()
+      const data = json.matches || []
 
       if (isMounted.current) {
         setMatches(data || [])

@@ -71,28 +71,14 @@ export default function StudentProgressPage() {
 
         setProfile(profileData)
 
-        // Ambil matches jika ada student id
-        const { data: matchData, error: matchError } = await supabase
-          .from('matches')
-          .select(`
-            id,
-            status,
-            matched_subjects,
-            start_date,
-            lesson_frequency,
-            tutors:tutor_id(
-              experience_years,
-              rating,
-              user_profiles:user_id(name)
-            )
-          `)
-          .eq('student_id', profileData.id)
-          .order('start_date', { ascending: false })
-
-        if (matchError) {
-          console.error('[Progress] ❌ Match error:', matchError)
-          throw matchError
-        }
+        // Ambil matches lewat API server (service role) agar tidak menggantung
+        const matchRes = await fetch(
+          `/api/students/matches?student_id=${profileData.id}`,
+          { cache: 'no-store' }
+        )
+        if (!matchRes.ok) throw new Error('Gagal memuat data progres')
+        const matchJson = await matchRes.json()
+        const matchData = matchJson.matches || []
 
         if (isMounted.current) {
           setMatches(matchData || [])
