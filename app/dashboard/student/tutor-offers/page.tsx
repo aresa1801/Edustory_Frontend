@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useAuth } from '@/lib/auth-context'
+import { apiFetch } from '@/lib/api-fetch'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
@@ -107,7 +108,7 @@ export default function TutorOffersPage() {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch(`/api/students/my-matches?user_id=${user.id}`, {
+      const res = await apiFetch(`/api/students/my-matches?user_id=${user.id}`, {
         cache: 'no-store',
         headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
       })
@@ -142,7 +143,7 @@ export default function TutorOffersPage() {
   const fetchWalletBalance = async () => {
     if (!user) return
     try {
-      const meRes = await fetch('/api/students/me', { cache: 'no-store' })
+      const meRes = await apiFetch('/api/students/me')
       if (!meRes.ok) {
         console.warn('[Offers] Failed to get student ID')
         setWalletBalance(0)

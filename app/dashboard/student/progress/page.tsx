@@ -7,6 +7,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Progress } from '@/components/ui/progress'
 import { createClient } from '@/lib/auth'
+import { apiFetch } from '@/lib/api-fetch'
 import { BookOpen, TrendingUp, Users, Calendar } from 'lucide-react'
 
 export default function StudentProgressPage() {
@@ -73,9 +74,8 @@ export default function StudentProgressPage() {
         setProfile(profileData)
 
         // Ambil matches lewat API server (service role) agar tidak menggantung
-        const matchRes = await fetch(
-          `/api/students/matches?student_id=${profileData.id}`,
-          { cache: 'no-store' }
+        const matchRes = await apiFetch(
+          `/api/students/matches?student_id=${profileData.id}`
         )
         if (!matchRes.ok) throw new Error('Gagal memuat data progres')
         const matchJson = await matchRes.json()

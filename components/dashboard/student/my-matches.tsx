@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
 import { createClient } from '@/lib/auth'
+import { apiFetch } from '@/lib/api-fetch'
 
 const STATUS_CONFIG = {
   pending: { label: 'Menunggu Konfirmasi', color: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30' },
@@ -44,9 +45,7 @@ export default function StudentMyMatches() {
 
       // Ambil via API server (service role) — query klien bisa menggantung
       // sehingga muncul "waktu pengambilan data habis".
-      const res = await fetch(`/api/students/matches?user_id=${user.id}`, {
-        cache: 'no-store',
-      })
+      const res = await apiFetch(`/api/students/matches?user_id=${user.id}`)
       if (!res.ok) throw new Error('Gagal memuat data pengajar')
       const json = await res.json()
       const data = json.matches || []

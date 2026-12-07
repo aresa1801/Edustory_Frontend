@@ -60,8 +60,20 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  // Ambil user dari session
-  const { data: { user }, error } = await supabase.auth.getUser()
+  // Ambil user dari session cookie
+  let { data: { user }, error } = await supabase.auth.getUser()
+
+  // FALLBACK: klien browser (localStorage) mengirim Bearer token, bukan cookie.
+  // Tanpa ini semua /api/* mengembalikan 401 dan halaman menggantung.
+  const authHeader = request.headers.get('authorization') || ''
+  if ((!user || error) && authHeader.toLowerCase().startsWith('bearer ')) {
+    const token = authHeader.slice(7).trim()
+    const { data: bearerData, error: bearerError } = await supabase.auth.getUser(token)
+    if (!bearerError && bearerData.user) {
+      user = bearerData.user
+      error = null as any
+    }
+  }
 
   // ============================================================
   // API GUARD — session required + no cross-user access

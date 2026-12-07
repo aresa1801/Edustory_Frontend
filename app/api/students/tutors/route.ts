@@ -1,21 +1,40 @@
 import { createClient } from '@supabase/supabase-js'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 export const fetchCache = 'force-no-store'
 
-export async function GET() {
+const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0' }
+
+export async function GET(request: NextRequest) {
   try {
+    const auth = request.headers.get('authorization') || ''
+    const bearer = auth.toLowerCase().startsWith('bearer ')
+      ? auth.slice(7).trim()
+      : null
+
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!,
       {
+        auth: { persistSession: false, autoRefreshToken: false },
         global: {
-          fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+          fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+            fetch(input, { ...init, cache: 'no-store' }),
         },
       }
     )
+
+    // Butuh sesi valid (token dari klien) — daftar pengajar hanya untuk user login
+    if (bearer) {
+      const { data, error } = await supabase.auth.getUser(bearer)
+      if (error || !data.user) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: NO_STORE })
+      }
+    } else {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: NO_STORE })
+    }
 
     const { data, error } = await supabase
       .from('tutors')
@@ -42,7 +61,7 @@ export async function GET() {
 
     if (error) {
       console.error('[API student tutors] Error:', error)
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json({ error: error.message }, { status: 500, headers: NO_STORE })
     }
 
     const rows = (data || []).map((t: any) => ({
@@ -60,12 +79,9 @@ export async function GET() {
       },
     }))
 
-    return NextResponse.json(
-      { tutors: rows },
-      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0' } }
-    )
+    return NextResponse.json({ tutors: rows }, { headers: NO_STORE })
   } catch (err) {
     console.error('[API student tutors] Unexpected error:', err)
-    return NextResponse.json({ error: 'Unexpected error' }, { status: 500 })
+    return NextResponse.json({ error: 'Unexpected error' }, { status: 500, headers: NO_STORE })
   }
 }

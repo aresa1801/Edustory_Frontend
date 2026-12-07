@@ -5,57 +5,81 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 export const fetchCache = 'force-no-store'
 
+const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0' }
+
+function adminClient() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+          fetch(input, { ...init, cache: 'no-store' }),
+      },
+    }
+  )
+}
+
+// Ambil user dari Bearer token (Authorization header) atau cookie sesi.
+async function resolveUser(request: NextRequest) {
+  const admin = adminClient()
+  const auth = request.headers.get('authorization') || ''
+  const bearer = auth.toLowerCase().startsWith('bearer ')
+    ? auth.slice(7).trim()
+    : null
+
+  if (bearer) {
+    const { data, error } = await admin.auth.getUser(bearer)
+    if (!error && data.user) return { user: data.user, admin }
+  }
+
+  return { user: null, admin }
+}
+
 export async function GET(request: NextRequest) {
   try {
+    const { user, admin } = await resolveUser(request)
+
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: NO_STORE })
+    }
+
     const { searchParams } = new URL(request.url)
-    let studentId = searchParams.get('student_id')
-    const userId = searchParams.get('user_id')
+    const requestedStudentId = searchParams.get('student_id')
 
-    if (!studentId && !userId) {
-      return NextResponse.json(
-        { error: 'student_id or user_id is required' },
-        { status: 400 }
-      )
+    // Student milik user yang login (bukan input bebas dari klien)
+    const { data: studentRow, error: studentErr } = await admin
+      .from('students')
+      .select('id')
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    if (studentErr) {
+      console.error('[API student matches] student lookup:', studentErr)
+      return NextResponse.json({ error: studentErr.message }, { status: 500, headers: NO_STORE })
     }
 
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      {
-        global: {
-          fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
-        },
-      }
-    )
-
-    if (!studentId && userId) {
-      const { data: studentRow, error: studentErr } = await supabase
-        .from('students')
-        .select('id')
-        .eq('user_id', userId)
-        .maybeSingle()
-
-      if (studentErr) {
-        return NextResponse.json({ error: studentErr.message }, { status: 500 })
-      }
-      if (!studentRow) {
-        return NextResponse.json({ matches: [], offers: [] })
-      }
-      studentId = studentRow.id
+    if (!studentRow) {
+      return NextResponse.json({ matches: [], offers: [] }, { headers: NO_STORE })
     }
 
-    const { data: matches, error } = await supabase
+    if (requestedStudentId && requestedStudentId !== studentRow.id) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403, headers: NO_STORE })
+    }
+
+    const { data: matches, error } = await admin
       .from('matches')
       .select(
         'id, status, matched_subjects, start_date, lesson_frequency, initiated_by, created_at, student_selected_at, tutor_confirmed_at, tutor_id, student_id, tutors:tutor_id(hourly_rate, experience_years, bio, user_profiles:user_id(name, avatar_url, bio))'
       )
-      .eq('student_id', studentId)
+      .eq('student_id', studentRow.id)
       .order('created_at', { ascending: false })
       .limit(20)
 
     if (error) {
-      console.error('[API student matches] Error:', error)
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      console.error('[API student matches] query:', error)
+      return NextResponse.json({ error: error.message }, { status: 500, headers: NO_STORE })
     }
 
     const rows = (matches || []).map((m: any) => ({
@@ -69,12 +93,9 @@ export async function GET(request: NextRequest) {
       (m: any) => m.status === 'pending' && m.initiated_by === 'tutor'
     )
 
-    return NextResponse.json(
-      { matches: rows, offers },
-      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0' } }
-    )
+    return NextResponse.json({ matches: rows, offers }, { headers: NO_STORE })
   } catch (err) {
-    console.error('[API student matches] Unexpected error:', err)
-    return NextResponse.json({ error: 'Unexpected error' }, { status: 500 })
+    console.error('[API student matches] unexpected:', err)
+    return NextResponse.json({ error: 'Unexpected error' }, { status: 500, headers: NO_STORE })
   }
 }

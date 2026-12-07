@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+import { apiFetch } from '@/lib/api-fetch'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth-context'
@@ -141,7 +142,7 @@ export default function StudentOnboardingPage() {
   // ============================================================
   const loadStudentData = async (uid: string) => {
     try {
-      const response = await fetch(`/api/students/onboarding?user_id=${uid}`)
+      const response = await apiFetch(`/api/students/onboarding?user_id=${uid}`)
       if (!response.ok) {
         const errData = await response.json()
         throw new Error(errData.error || 'Gagal memuat data')
@@ -287,7 +288,7 @@ export default function StudentOnboardingPage() {
       if (payload[k] === null || payload[k] === undefined) delete payload[k]
     })
 
-    const response = await fetch('/api/students/onboarding', {
+    const response = await apiFetch('/api/students/onboarding', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -321,7 +322,7 @@ export default function StudentOnboardingPage() {
       if (payload[k] === null || payload[k] === undefined) delete payload[k]
     })
 
-    const response = await fetch('/api/students/onboarding', {
+    const response = await apiFetch('/api/students/onboarding', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -357,7 +358,7 @@ export default function StudentOnboardingPage() {
       if (payload[k] === null || payload[k] === undefined) delete payload[k]
     })
 
-    const response = await fetch('/api/students/onboarding', {
+    const response = await apiFetch('/api/students/onboarding', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -388,7 +389,7 @@ export default function StudentOnboardingPage() {
     if (payload[k] === null || payload[k] === undefined) delete payload[k]
   })
 
-  const response = await fetch('/api/students/onboarding', {
+  const response = await apiFetch('/api/students/onboarding', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

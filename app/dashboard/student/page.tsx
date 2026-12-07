@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { useAuth } from '@/lib/auth-context'
+import { apiFetch } from '@/lib/api-fetch'
 import { createClient } from '@/lib/auth'
 import Link from 'next/link'
 import {
@@ -148,7 +149,7 @@ export default function StudentDashboard() {
   const updateOnlineStatus = async (newStatus: boolean) => {
     if (!authUser) return
     try {
-      const res = await fetch('/api/students/status', {
+      const res = await apiFetch('/api/students/status', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: authUser.id, is_online: newStatus }),
@@ -171,7 +172,7 @@ export default function StudentDashboard() {
 
   const fetchStudentData = async (userId: string) => {
     try {
-      const response = await fetch(`/api/students/onboarding?user_id=${userId}`)
+      const response = await apiFetch(`/api/students/onboarding?user_id=${userId}`)
       if (!response.ok) {
         const errData = await response.json()
         throw new Error(errData.error || 'Gagal memuat data')
@@ -241,9 +242,8 @@ export default function StudentDashboard() {
           // Ambil lewat API server (service role) supaya tidak bergantung pada
           // timing sesi di klien — sebelumnya query klien kadang 401 saat hidrasi.
           try {
-            const res = await fetch(
-              `/api/students/matches?student_id=${studentData.id}`,
-              { cache: 'no-store' }
+            const res = await apiFetch(
+              `/api/students/matches?student_id=${studentData.id}`
             )
             if (res.ok) {
               const json = await res.json()

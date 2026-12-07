@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
+import { apiFetch } from '@/lib/api-fetch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { createClient } from '@/lib/auth'
@@ -68,7 +69,7 @@ export default function StudentBrowseTutors() {
       // yang sebelumnya bisa menggantung sehingga halaman berputar terus.
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), 12000)
-      const res = await fetch('/api/students/tutors', { cache: 'no-store', signal: controller.signal })
+      const res = await apiFetch('/api/students/tutors', { signal: controller.signal })
       clearTimeout(timer)
       if (!res.ok) throw new Error('Gagal memuat pengajar')
       const json = await res.json()
