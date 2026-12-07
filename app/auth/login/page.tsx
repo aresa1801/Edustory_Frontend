@@ -8,6 +8,11 @@ import { createClient } from '@/lib/auth'
 import { BrandLogo } from '@/components/brand/logo'
 import { GoogleIcon } from '@/components/brand/google-icon'
 
+// Akun demo untuk peninjau Google Play (data fiktif, hanya baca).
+// Bisa dioverride lewat env NEXT_PUBLIC_DEMO_EMAIL / NEXT_PUBLIC_DEMO_PASSWORD.
+const DEMO_EMAIL = process.env.NEXT_PUBLIC_DEMO_EMAIL || 'demo.siswa@edustory.id'
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD || 'EdustoryDemo2026!'
+
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -65,6 +70,27 @@ function LoginForm() {
       router.replace(nextPath || '/dashboard')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal masuk. Periksa email dan kata sandi.')
+      setEmailLoading(false)
+    }
+  }
+
+  const handleDemoLogin = async () => {
+    setEmailLoading(true)
+    setError(null)
+    try {
+      const supabase = createClient()
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: DEMO_EMAIL,
+        password: DEMO_PASSWORD,
+      })
+      if (signInError) throw signInError
+      router.replace('/dashboard/student')
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Akun demo sedang tidak tersedia. Coba lagi beberapa saat.'
+      )
       setEmailLoading(false)
     }
   }
@@ -143,6 +169,29 @@ function LoginForm() {
               {emailLoading ? 'Memeriksa...' : 'Masuk dengan email'}
             </button>
           </form>
+
+          <div className="mt-5 rounded-2xl border border-dashed border-border bg-muted/40 p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Akses peninjau
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Untuk tim peninjau Google Play: gunakan akun demo di bawah ini untuk melihat
+              dashboard siswa (data contoh).
+            </p>
+            <div className="mt-2.5 space-y-0.5 rounded-lg bg-background/70 px-3 py-2 font-mono text-[11px] text-foreground">
+              <p>Email: {DEMO_EMAIL}</p>
+              <p>Kata sandi: {DEMO_PASSWORD}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={emailLoading || loading}
+              className="mt-2.5 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background text-xs font-semibold transition hover:bg-muted disabled:opacity-60"
+            >
+              {emailLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+              Masuk dengan akun demo
+            </button>
+          </div>
 
           <p className="mt-5 text-center text-[11px] leading-relaxed text-muted-foreground">
             Dengan masuk, kamu menyetujui{' '}
