@@ -64,46 +64,15 @@ export default function StudentBrowseTutors() {
     setError(null)
 
     try {
-      const supabase = createClient()
-      const { data, error: fetchError } = await supabase
-        .from('tutors')
-        .select(`
-          id,
-          user_id,
-          qualifications,
-          experience_years,
-          hourly_rate,
-          rating,
-          total_reviews,
-          verified,
-          full_name,
-          bio,
-          phone,
-          avatar_url,
-          specializations_sd,
-          specializations_smp,
-          specializations_sma,
-          user_profiles:user_id(name, avatar_url)
-        `)
-        .eq('approval_status', 'approved')
-        .order('rating', { ascending: false })
-
-      if (fetchError) throw fetchError
-
-      const normalized = (data || []).map((t: any) => ({
-        ...t,
-        specializations: [
-          ...(t.specializations_sd || []),
-          ...(t.specializations_smp || []),
-          ...(t.specializations_sma || []),
-        ],
-        user_profiles: {
-          name: t.full_name || t.user_profiles?.name || 'Tutor',
-          avatar_url: t.avatar_url || t.user_profiles?.avatar_url || null,
-          bio: t.bio || null,
-          phone: t.phone || null,
-        },
-      }))
+      // Ambil lewat API server (service role) — tidak bergantung pada sesi klien,
+      // yang sebelumnya bisa menggantung sehingga halaman berputar terus.
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), 12000)
+      const res = await fetch('/api/students/tutors', { cache: 'no-store', signal: controller.signal })
+      clearTimeout(timer)
+      if (!res.ok) throw new Error('Gagal memuat pengajar')
+      const json = await res.json()
+      const normalized: any[] = Array.isArray(json) ? json : json.tutors || json.data || []
 
       let filtered: any[] = normalized
 
